@@ -41,9 +41,12 @@ void R4SDriver::write_command_(uint8_t command) {
     this->last_clock_attempt_ms_ = this->command_sent_ms_ ? this->command_sent_ms_ : 1;
     this->sent_clock_offset_ = this->tz_offset;
   }
-  if (this->expected_command_ != 0x06 && this->expected_command_ != 0xFF)
-    ESP_LOGD(TAG, "%s SEND: %s", this->mnf_model.c_str(),
-             format_hex_pretty(this->send_data, this->send_data_len).c_str());
+  if (this->expected_command_ != 0x06 && this->expected_command_ != 0xFF) {
+    char hex_buffer[BLE_BUFF_SIZE * 3];
+    format_hex_pretty_to(hex_buffer, sizeof(hex_buffer), this->send_data,
+                         static_cast<size_t>(this->send_data_len));
+    ESP_LOGD(TAG, "%s SEND: %s", this->mnf_model.c_str(), hex_buffer);
+  }
 }
 
 void R4SDriver::check_timeout_(uint32_t now) {
