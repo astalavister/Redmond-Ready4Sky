@@ -73,10 +73,14 @@ void SkyIron::parse_response_(uint8_t *data, int8_t data_len, uint32_t timestamp
     ESP_LOGW(TAG, "Ignoring malformed/short Ready4Sky response (%d bytes)", data_len);
     return;
   }
+
+  char hex_buffer[BLE_BUFF_SIZE * 3];
+  format_hex_pretty_to(hex_buffer, sizeof(hex_buffer), data,
+                       static_cast<size_t>(data_len));
+  
   this->is_ready = false;
   if(data[2] != 0x06)
-    ESP_LOGD(TAG, "%s NOTIFY: %s", this->mnf_model.c_str(),
-              format_hex_pretty(data, data_len).c_str());
+    ESP_LOGD(TAG, "%s NOTIFY: %s", this->mnf_model.c_str(),hex_buffer);
   bool err = false;
   switch(data[2]) {
     case 0x01: {
@@ -103,8 +107,7 @@ void SkyIron::parse_response_(uint8_t *data, int8_t data_len, uint32_t timestamp
       // обновление состояния зашишённого режима
       if(this->iron_state.safe_mode != data[10]) {
         this->iron_state.safe_mode = data[10];
-        ESP_LOGI(TAG, "%s NOTIFY: %s (safe mode)", this->mnf_model.c_str(),
-                    format_hex_pretty(data, data_len).c_str());
+        ESP_LOGI(TAG, "%s NOTIFY: %s (safe mode)", this->mnf_model.c_str(),hex_buffer);
         if(this->safe_mode_ != nullptr) {
           if(this->iron_state.safe_mode == 0x00)
             this->safe_mode_->publish_state(false);
@@ -116,8 +119,7 @@ void SkyIron::parse_response_(uint8_t *data, int8_t data_len, uint32_t timestamp
       if(this->iron_state.position != data[5]) {
         this->iron_state.position = data[5];
         this->iron_state.counter = 0;
-        ESP_LOGI(TAG, "%s NOTIFY: %s (position)", this->mnf_model.c_str(),
-                    format_hex_pretty(data, data_len).c_str());
+        ESP_LOGI(TAG, "%s NOTIFY: %s (position)", this->mnf_model.c_str(), hex_buffer);
       }
       else {
         if(++this->iron_state.counter > 5) {
@@ -155,8 +157,7 @@ void SkyIron::parse_response_(uint8_t *data, int8_t data_len, uint32_t timestamp
           this->power_->publish_state(true);
           this->indication.text_power = "On";
         }
-        ESP_LOGI(TAG, "%s NOTIFY: %s (state)", this->mnf_model.c_str(),
-              format_hex_pretty(data, data_len).c_str());
+        ESP_LOGI(TAG, "%s NOTIFY: %s (state)", this->mnf_model.c_str(), hex_buffer);
       }
       if(this->indication.update)
         if (this->status_ind_ != nullptr)
