@@ -556,7 +556,8 @@ void R4SDriver::gattc_event_handler( esp_gattc_cb_event_t event, esp_gatt_if_t e
       if (this->state() != DrvState::CONNECTING ||
           memcmp(param->connect.remote_bda, this->remote_bda, ESP_BD_ADDR_LEN) != 0) break;
 //      ESP_LOGD(TAG, "(%d) GATTC_CONNECT AppID:%d", event, this->app_id);
-      esp_ble_auth_req_t auth_req = ESP_LE_AUTH_REQ_SC_ONLY;
+      //esp_ble_auth_req_t auth_req = ESP_LE_AUTH_REQ_SC_ONLY;
+		esp_ble_auth_req_t auth_req = ESP_LE_AUTH_BOND;
 //      esp_ble_auth_req_t auth_req = ESP_LE_AUTH_REQ_SC_MITM;
 //      esp_ble_auth_req_t auth_req = ESP_LE_AUTH_REQ_SC_MITM_BOND;
       esp_ble_gap_set_security_param(ESP_BLE_SM_AUTHEN_REQ_MODE, &auth_req, sizeof(uint8_t));
