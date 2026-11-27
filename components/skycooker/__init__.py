@@ -86,7 +86,7 @@ MODEL_TYPE = {
   "RMC-M903S":  5,  "RFS-KMC005":   5,
   "RMC-961S":   4,
   "RMC-CBD100S":1,  
-  "RMC-CBF390S":2,
+  "RMC-CBF390S":2,  "RMK-CB391S":   2,
 }
 
 OPTIONS_PRODUCT_DATA = [
